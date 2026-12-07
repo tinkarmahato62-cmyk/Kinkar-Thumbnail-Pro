@@ -1,11 +1,11 @@
 
-name: Build Kinkar Thumbnail Pro APK
+name: Build Kinkar Thumbnail Pro V2
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'Kinkar_Thumbnail_Pro_Source.zip'
+      - 'Kinkar_Thumbnail_Pro_V2_Source.zip'
       - '.github/workflows/android.yml'
 
 jobs:
@@ -13,10 +13,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Java
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -27,37 +26,16 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract ZIP
-        run: unzip -q Kinkar_Thumbnail_Pro_Source.zip -d project
-
-      - name: Fix Java and Kotlin targets
+      - name: Extract V2 Source
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("project/KinkarThumbnailPro/app/build.gradle.kts")
-          s = p.read_text()
-          s = s.replace(
-              "android {",
-              """android {
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-              kotlinOptions {
-                  jvmTarget = "17"
-              }""",
-              1
-          )
-          p.write_text(s)
-          PY
+          unzip -q Kinkar_Thumbnail_Pro_V2_Source.zip -d project
 
-      - name: Build APK
-        run: |
-          cd project/KinkarThumbnailPro
-          gradle assembleDebug
+      - name: Build Android APK
+        run: gradle :app:assembleDebug
+        working-directory: project/KinkarThumbnailPro
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Kinkar-Thumbnail-Pro-APK
+          name: Kinkar-Thumbnail-Pro-V2
           path: project/KinkarThumbnailPro/app/build/outputs/apk/debug/app-debug.apk
